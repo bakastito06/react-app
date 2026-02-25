@@ -47,7 +47,7 @@ function PortfolioPage() {
             <select value={selectedId} onChange={(event) => setSelectedId(event.target.value)}>
               {markets.slice(0, 25).map((coin) => (
                 <option key={coin.id} value={coin.id}>
-                  {coin.name} ({coin.symbol.toUpperCase()})
+                  {coin.name ?? coin.id} ({String(coin.symbol ?? 'n/a').toUpperCase()})
                 </option>
               ))}
             </select>

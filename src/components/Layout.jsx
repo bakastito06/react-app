@@ -1,18 +1,24 @@
 import { NavLink } from 'react-router-dom'
+import { useAuth } from '../hooks/useAuth'
 
-const links = [
+const appLinks = [
   { path: '/', label: 'Tableau de bord' },
   { path: '/markets', label: 'Marches' },
   { path: '/portfolio', label: 'Portefeuille' },
   { path: '/insights', label: 'Analyses et services' },
+  { path: '/account', label: 'Espace utilisateur' },
 ]
 
 function Layout({ children }) {
+  const { isAuthenticated, user, logout } = useAuth()
+  const links = isAuthenticated ? appLinks : [{ path: '/login', label: 'Connexion' }]
+
   return (
     <div className="site-shell">
       <nav className="site-nav">
         <div className="logo-mark">Laboratoire NovaCrypto</div>
-        <div className="nav-links">
+        <div className="nav-row">
+          <div className="nav-links">
           {links.map((link) => (
             <NavLink
               key={link.path}
@@ -23,6 +29,15 @@ function Layout({ children }) {
               {link.label}
             </NavLink>
           ))}
+          </div>
+          {isAuthenticated && (
+            <div className="account-actions">
+              <span className="mini-muted">{user?.name}</span>
+              <button type="button" className="chip" onClick={logout}>
+                Deconnexion
+              </button>
+            </div>
+          )}
         </div>
       </nav>
       <main className="page-stack">{children}</main>

@@ -38,10 +38,10 @@ function MarketTable({ limit = null, onSelect, selectedId, filterPredicate }) {
               <td>{index + 1}</td>
               <td>
                 <div className="asset-meta">
-                  <img src={asset.image} alt="" className="asset-icon" aria-hidden />
+                  <img src={asset.image || ''} alt="" className="asset-icon" aria-hidden />
                   <div>
-                    <span className="asset-label">{asset.name}</span>
-                    <span className="asset-symbol">{asset.symbol.toUpperCase()}</span>
+                    <span className="asset-label">{asset.name || asset.id}</span>
+                    <span className="asset-symbol">{String(asset.symbol ?? 'n/a').toUpperCase()}</span>
                   </div>
                 </div>
               </td>

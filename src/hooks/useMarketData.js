@@ -13,6 +13,42 @@ const ensureArray = (value, fallback) => (Array.isArray(value) && value.length ?
 const ensureObject = (value, fallback) =>
   value && typeof value === 'object' && !Array.isArray(value) ? value : fallback
 
+const normalizeText = (value, fallback = '') => (typeof value === 'string' ? value : fallback)
+const normalizeNumber = (value, fallback = 0) =>
+  Number.isFinite(Number(value)) ? Number(value) : fallback
+
+const normalizeMarket = (coin, index) => {
+  const symbol = normalizeText(coin?.symbol, 'n/a')
+  return {
+    id: normalizeText(coin?.id, `asset-${index}`),
+    symbol,
+    name: normalizeText(coin?.name, symbol.toUpperCase()),
+    image: normalizeText(coin?.image),
+    current_price: normalizeNumber(coin?.current_price),
+    price_change_percentage_24h: normalizeNumber(coin?.price_change_percentage_24h),
+    market_cap: normalizeNumber(coin?.market_cap),
+    total_volume: normalizeNumber(coin?.total_volume),
+    market_cap_rank: normalizeNumber(coin?.market_cap_rank, 0),
+  }
+}
+
+const normalizeGlobalStats = (stats) => {
+  const safeStats = ensureObject(stats, mockGlobalStats)
+  return {
+    active_cryptocurrencies: normalizeNumber(safeStats.active_cryptocurrencies),
+    markets: normalizeNumber(safeStats.markets),
+    total_market_cap: {
+      usd: normalizeNumber(safeStats?.total_market_cap?.usd),
+    },
+    total_volume: {
+      usd: normalizeNumber(safeStats?.total_volume?.usd),
+    },
+    market_cap_percentage: {
+      btc: normalizeNumber(safeStats?.market_cap_percentage?.btc),
+    },
+  }
+}
+
 const readCache = (key, fallback) => {
   if (typeof window === 'undefined') return fallback
   try {
@@ -65,9 +101,11 @@ export function useMarketData(refreshInterval = DEFAULT_REFRESH_MS) {
           fetchGlobalStats(),
         ])
 
-        const nextMarkets = ensureArray(marketPayload, mockMarkets)
-        const nextGlobal = ensureObject(globalPayload, mockGlobalStats)
-        const usedDemo = nextMarkets === mockMarkets || nextGlobal === mockGlobalStats
+        const marketSource = ensureArray(marketPayload, mockMarkets)
+        const globalSource = ensureObject(globalPayload, mockGlobalStats)
+        const nextMarkets = marketSource.map(normalizeMarket)
+        const nextGlobal = normalizeGlobalStats(globalSource)
+        const usedDemo = marketSource === mockMarkets || globalSource === mockGlobalStats
 
         setMarkets(nextMarkets)
         setGlobalStats(nextGlobal)
@@ -77,8 +115,8 @@ export function useMarketData(refreshInterval = DEFAULT_REFRESH_MS) {
       } catch (error) {
         const fallbackMessage = (error.message || 'Probleme inattendu lors du chargement des marches.')
         setStatus({ isLoading: false, error: `${fallbackMessage} Jeu demo affiche.` })
-        setMarkets((current) => ensureArray(current, mockMarkets))
-        setGlobalStats((current) => ensureObject(current, mockGlobalStats))
+        setMarkets((current) => ensureArray(current, mockMarkets).map(normalizeMarket))
+        setGlobalStats((current) => normalizeGlobalStats(current))
       }
     },
     [],
