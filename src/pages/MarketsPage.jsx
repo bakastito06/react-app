@@ -15,7 +15,8 @@ function MarketsPage() {
 
   const predicate = useMemo(() => {
     return (coin) => {
-      const matchesSearch = coin.name.toLowerCase().includes(search.toLowerCase())
+      const name = String(coin?.name ?? '').toLowerCase()
+      const matchesSearch = name.includes(search.toLowerCase())
       return matchesSearch && filter.predicate(coin)
     }
   }, [search, filter])
